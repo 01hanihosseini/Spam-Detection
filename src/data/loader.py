@@ -1,7 +1,8 @@
 from email import policy
 from email.parser import BytesParser
 from pathlib import Path
-
+import pandas as pd
+from src.utils.config import RAW_DIR, FOLDERS
 
 
 def extract_body(msg):
@@ -56,3 +57,13 @@ def parse_email_file(path: Path, label:str, source_folder: str)-> dict:
         record["parse_ok"] = False
         record["error"] = repr(exc)
     return record
+
+
+
+def load_corpus(raw_dir: Path = RAW_DIR) -> pd.DataFrame:
+    records = []
+    for folder, label in FOLDERS.items():
+        for path in sorted((raw_dir / folder).iterdir()):
+            if path.is_file() and path.name != "cmds":
+                records.append(parse_email_file(path, label, folder))
+    return pd.DataFrame(records)
