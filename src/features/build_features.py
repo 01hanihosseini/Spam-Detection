@@ -17,12 +17,14 @@ def load_split(name):
     return df
 
 
-def build_features(ngram_range=(1, 2), min_df=2, max_features=20000):
+def build_features(ngram_range=(1, 2), min_df=2, max_features=20000,
+                   token_pattern=r"(?u)\b[^\W\d_]{2,}\b"):
     tfidf = TfidfVectorizer(
         ngram_range=ngram_range,
         min_df=min_df,
         max_features=max_features,
         sublinear_tf=True,
+        token_pattern=token_pattern,
     )
     numeric = Pipeline([
         ("compute", FunctionTransformer(numeric_features, feature_names_out=numeric_feature_names)),
