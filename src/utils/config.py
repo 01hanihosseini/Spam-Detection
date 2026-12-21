@@ -14,3 +14,4 @@ FOLDERS = {
     "spam_2": "spam"
 }
 
+THRESHOLD = 0.80

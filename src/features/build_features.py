@@ -18,13 +18,14 @@ def load_split(name):
 
 
 def build_features(ngram_range=(1, 2), min_df=2, max_features=20000,
-                   token_pattern=r"(?u)\b[^\W\d_]{2,}\b", use_numeric=True):
+                   token_pattern=r"(?u)\b[^\W\d_]{2,}\b", use_numeric=True, stop_words= None):
     tfidf = TfidfVectorizer(
         ngram_range=ngram_range,
         min_df=min_df,
         max_features=max_features,
         sublinear_tf=True,
         token_pattern=token_pattern,
+        stop_words= stop_words,
     )
     blocks = [("tfidf", tfidf, "text")]
     if use_numeric:

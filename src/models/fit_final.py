@@ -11,12 +11,11 @@ from src.utils.config import PROJECT_ROOT
 MODEL_PATH = PROJECT_ROOT / "models" / "spam_model.joblib"
 
 
-def build_final_model():
+def build_final_model(stop_words=None):
     return Pipeline([
-        ("features", build_features(use_numeric=False, max_features=20000)),
+        ("features", build_features(use_numeric=False, max_features=20000, stop_words = stop_words)),
         ("clf", CalibratedClassifierCV(
-            LinearSVC(C=10.0, max_iter=10000, random_state=SEED)
-        ))
+            LinearSVC(C=10.0, max_iter=10000, random_state=SEED), cv=5)),
     ])
 
 
