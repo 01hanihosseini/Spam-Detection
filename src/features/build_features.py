@@ -18,7 +18,7 @@ def load_split(name):
 
 
 def build_features(ngram_range=(1, 2), min_df=2, max_features=20000,
-                   token_pattern=r"(?u)\b[^\W\d_]{2,}\b"):
+                   token_pattern=r"(?u)\b[^\W\d_]{2,}\b", use_numeric=True):
     tfidf = TfidfVectorizer(
         ngram_range=ngram_range,
         min_df=min_df,
@@ -26,14 +26,15 @@ def build_features(ngram_range=(1, 2), min_df=2, max_features=20000,
         sublinear_tf=True,
         token_pattern=token_pattern,
     )
-    numeric = Pipeline([
-        ("compute", FunctionTransformer(numeric_features, feature_names_out=numeric_feature_names)),
-        ("scale", StandardScaler()),
-    ])
-    return ColumnTransformer([
-        ("tfidf", tfidf, "text"),
-        ("num", numeric, ["subject_clean", "body_clean"]),
-    ])
+    blocks = [("tfidf", tfidf, "text")]
+    if use_numeric:
+        numeric = Pipeline([
+            ("compute", FunctionTransformer(numeric_features, feature_names_out=numeric_feature_names)),
+            ("scale", StandardScaler()),
+        ])
+        blocks.append(("num", numeric, ["subject_clean", "body_clean"]))
+    return ColumnTransformer(blocks)
+
 
 
 if __name__ == "__main__":
